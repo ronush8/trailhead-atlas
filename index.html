@@ -1,5 +1,10 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="An interactive world map of famous hikes and local gems, with photos, route maps and sources.">
 <title>Trailhead Atlas</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,500&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
 <style>
@@ -812,6 +817,8 @@ select.sel{padding:5px 8px;border:1px solid var(--line);border-radius:8px;backgr
 .rlabel.big{font-size:13px;letter-spacing:.42em}
 
 @media (max-width:760px){
+  body.det .head > :not(.brand){display:none}
+  body.det .head{padding-bottom:4px}
   body{overflow:auto}
   .app{grid-template-columns:1fr;grid-template-rows:52vh auto;height:auto;min-height:100%}
   .mapwrap{order:-1;height:52vh}
@@ -870,6 +877,8 @@ h1{font-size:31px}
 .cl.hasicon{box-shadow:0 0 0 2px var(--iconic),0 1px 5px rgba(0,0,0,.25)}
 @media (prefers-reduced-motion:reduce){.pin.sel::after{animation:none}.pin,.chip,.item,.btn,.search{transition:none}}
 </style>
+</head>
+<body>
 
 <div class="app">
   <aside class="side">
@@ -1101,15 +1110,15 @@ function select(id,fly){
       :`<div class="src none"><span>!</span><span>Not yet checked against a source. Figures come from general knowledge and may be wrong.</span></div>`}
     ${h.approx?'<p class="note">The pin position is approximate.</p>':''}
     <p class="note">Fame score is an editorial estimate. Check permits, closures and conditions with official sources before you go.</p>`;
-  $('list').hidden=true; $('detail').hidden=false; $('detail').scrollTop=0;
+  $('list').hidden=true; $('detail').hidden=false; $('detail').scrollTop=0; document.body.classList.add('det');
   const pim=document.querySelector('#ph img'); if(pim){pim.onerror=()=>{$('ph').hidden=true;}; if(h.img.f.includes('#')){const [u,k]=h.img.f.split('#'); fetch(u).then(r=>r.json()).then(a=>{if(selId===id)pim.src='data:image/jpeg;base64,'+a[k];}).catch(()=>{$('ph').hidden=true;});}}
-  $('backBtn').onclick=()=>{mark(id,false);selId=null;clearRoute();$('detail').hidden=true;$('list').hidden=false;};
+  $('backBtn').onclick=()=>{mark(id,false);selId=null;clearRoute();$('detail').hidden=true;$('list').hidden=false;document.body.classList.remove('det');};
   $('favBtn').onclick=()=>{favs.has(h.name)?favs.delete(h.name):favs.add(h.name);saveFavs();const b=$('favBtn');b.setAttribute('aria-pressed',favs.has(h.name));b.textContent=favs.has(h.name)?'★ Saved':'☆ Save';render();};
   const m=markers[id];
   clearRoute();
   if(h.rt){ loadRoutes().then(all=>{ if(selId!==id) return; const r=all[h.name]; if(!r){ const f=$('rm'); if(f) f.parentNode.hidden=true; return; } drawRoute(h,r,fly); }).catch(()=>{ const f=$('rm'); if(f) f.parentNode.hidden=true; }); if(fly) mark(id,true); }
   else if(fly){ cluster.zoomToShowLayer(m,()=>{map.panTo(m.getLatLng());mark(id,true);}); } else mark(id,true);
-  if(innerWidth<=760&&fly) window.scrollTo({top:0,behavior:'smooth'});
+  if(innerWidth<=760) window.scrollTo({top:0,behavior:'smooth'});
 }
 map.on('zoomend moveend',()=>{ if(selId!==null) setTimeout(()=>mark(selId,true),50); });
 
@@ -1131,3 +1140,6 @@ function resetAll(){Object.assign(st,{q:'',t:'',region:'',month:'',sort:'fame',f
 $('reset').onclick=resetAll;
 render();
 </script>
+
+</body>
+</html>
